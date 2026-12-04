@@ -49,8 +49,28 @@ table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;text-align:left;
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:50}#toast.on{opacity:1}
 #bill{display:none}
 .bell{position:relative}.bell i{position:absolute;top:-6px;right:-6px;background:var(--rose);color:#fff;border-radius:99px;font:600 11px Figtree;padding:1px 6px;font-style:normal}
-@media(max-width:860px){#shell{grid-template-columns:1fr}nav{position:fixed;bottom:0;top:auto;height:auto;flex-direction:row;z-index:10;padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:flex-start;gap:0;overflow-x:auto}nav .logo,nav .me{display:none}nav a{flex:0 0 auto;flex-direction:column;font-size:11.5px;gap:2px;padding:6px 8px}
-main{padding:16px 14px 96px}.li{grid-template-columns:1fr auto;gap:4px}.li.h{display:none}.li>:nth-child(n+3){font-size:13px;color:var(--mut)}.g2{grid-template-columns:1fr}}
+.bar,.bd{display:none}
+@media(max-width:860px){
+#shell{display:block}
+.bar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:15;background:rgba(244,246,242,.95);backdrop-filter:blur(8px);padding:8px 14px;border-bottom:1px solid var(--line)}
+.bar b{font:700 18px 'Bricolage Grotesque',sans-serif;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ham{border:1px solid var(--line);background:#fff;border-radius:10px;width:42px;height:42px;font-size:20px;cursor:pointer;line-height:1;flex:none}
+nav{position:fixed;left:0;top:0;bottom:0;width:min(290px,84vw);height:auto;z-index:40;transform:translateX(-105%);transition:transform .25s ease;overflow-y:auto;padding:calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom))}
+nav a{font-size:15px;padding:12px}
+#shell.mo nav{transform:none;box-shadow:8px 0 30px rgba(0,0,0,.4)}
+.bd{display:block;position:fixed;inset:0;background:rgba(10,20,15,.5);z-index:35;opacity:0;pointer-events:none;transition:opacity .25s}
+#shell.mo .bd{opacity:1;pointer-events:auto}
+main{padding:14px 14px 28px}
+.top{margin-bottom:12px}.top h2{font-size:22px}.top [data-a=new]{display:none}
+.kpi{padding:12px}.kpi b{font-size:22px}
+.li{grid-template-columns:1fr auto;gap:4px}.li.h{display:none}.li>:nth-child(n+3){font-size:13px;color:var(--mut)}.g2{grid-template-columns:1fr}
+.sheet{padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}.sheet h3{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}
+.pills{margin-left:-14px;margin-right:-14px;padding:0 14px 2px}
+.xw{max-height:none}
+#toast{bottom:24px;max-width:90vw;text-align:center}
+input,select,textarea{font-size:16px}
+.btn{min-height:40px}.btn.sm{min-height:34px}
+}
 @page{size:A4;margin:0}
 @media print{body>*:not(#bill){display:none!important}#bill{display:block!important;padding:16mm 14mm;font-family:Arial,sans-serif;color:#000;zoom:var(--z,1);-webkit-print-color-adjust:exact;print-color-adjust:exact}#bill h2{background:#1F4D3A;color:#fff;padding:8px 12px;border-radius:6px;margin:0 0 10px;font-size:20px}#bill h3{background:#E6F2EC;color:#1F4D3A;border-left:4px solid #1F4D3A;padding:5px 10px;margin:14px 0 6px;font-size:14px}#bill table th{background:#1F4D3A;color:#fff;text-align:left;padding:7px 6px}#bill table td,#bill table th{border-bottom:1px solid #ccc;padding:6px;font-size:13px}#bill tr{break-inside:avoid}}
 </style></head><body><div id="app"></div><div id="bill"></div><div id="toast"></div><script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -103,7 +123,7 @@ function setup(u){shell(`<div id="login"><div class="box"><h2>Create Super admin
 const NAV=[['dash','Dashboard','◧'],['orders','Orders','☰'],['est','Estimates','✎'],['bill','Billing','₹'],['pack','Packing review','☑'],['master','Customers','✿'],['flow','Flowers','❀'],['set','Settings','⚙'],['rep','Reports','▤'],['staff','Staff','☺']];
 function alerts(){const t=ymd(new Date()),n=addD(t,1);return S.orders.filter(o=>o.status!=='Cancelled'&&!o.ack&&((o.type==='Advance'&&(o.date===n||o.date===t&&o.status==='New'))||(o.date<t&&o.status!=='Billed'))).sort((a,b)=>a.date<b.date?-1:1)}
 function render(){if(!S.me)return;const dv=({set:'#s1',flow:'#nv'})[S.view];if(S.sd&&dv&&$(dv))return;const al=alerts().length,vis=NAV.filter(([k])=>k==='staff'?has('superadmin'):(k==='master'||k==='flow')?canOrder():k==='set'?has('superadmin'):(k==='bill'||k==='rep'||k==='pack'||k==='est')?(canBill()||canOrder()):true);
- shell(`<div id="shell"><nav><div class="logo">LR Farms<small>Order desk</small></div>${vis.map(([k,l,i])=>`<a class="${S.view===k?'on':''}" data-a="nav" data-k="${k}"><span>${i}</span>${l}${k==='dash'&&al?` <span class="chip adv" style="margin-left:auto">${al}</span>`:''}</a>`).join('')}<div class="me"><b>${e(S.me.name)}</b>${ROLES[S.me.role]}<br>${S.ip?'<a style="padding:6px 0" data-a="inst">Install app</a><br>':''}<a style="padding:6px 0" data-a="out">Sign out</a></div></nav><main>${({dash,orders,est:ests,bill,pack,master,flow,sett,staff,rep}[S.view==='set'?'sett':S.view])()}</main></div>`)}
+ shell(`<div id="shell" class="${S.mo?'mo':''}"><header class="bar"><button class="ham" data-a="menu" aria-label="Open menu">☰</button><b>LR Farms</b>${canOrder()&&['dash','orders'].includes(S.view)?'<button class="btn sm" data-a="new">+ New order</button>':''}${al&&S.view!=='dash'?`<button class="btn sec sm" data-a="nav" data-k="dash">🔔 ${al}</button>`:''}</header><div class="bd" data-a="menu"></div><nav><div class="logo">LR Farms<small>Order desk</small></div>${vis.map(([k,l,i])=>`<a class="${S.view===k?'on':''}" data-a="nav" data-k="${k}"><span>${i}</span>${l}${k==='dash'&&al?` <span class="chip adv" style="margin-left:auto">${al}</span>`:''}</a>`).join('')}<div class="me"><b>${e(S.me.name)}</b>${ROLES[S.me.role]}<br>${S.ip?'<a style="padding:6px 0" data-a="inst">Install app</a><br>':''}<a style="padding:6px 0" data-a="out">Sign out</a></div></nav><main>${({dash,orders,est:ests,bill,pack,master,flow,sett,staff,rep}[S.view==='set'?'sett':S.view])()}</main></div>`)}
 function rows(list,empty){return list.length?`<div class="li h"><span>Order</span><span>Customer</span><span>Place · ready</span><span>Status</span><span>Boxes</span><span>Total</span></div>`+list.map(o=>`<div class="li" data-a="open" data-id="${o.id}"><span class="no">${o.no}</span><span>${e(o.customer)}<small>${e(o.boxName||'')}</small></span><span>${e(o.place||'')}${o.ready?' · '+e(o.ready):''}</span><span>${chip(o)}</span><span>${nBox(o)}</span><span>${has('ops')?'':inr(tot(o).t)}</span></div>`).join(''):`<div class="empty">${empty}</div>`}
 function dash(){const L=S.orders.filter(o=>o.date===S.date).sort((a,b)=>cr(b)-cr(a)||(a.no<b.no?1:-1)),live=L.filter(o=>o.status!=='Cancelled'),c=s=>live.filter(o=>o.status===s).length,A=alerts(),W=S.orders.filter(o=>pend(o).length&&!['Cancelled','Billed'].includes(o.status)).sort((a,b)=>a.date<b.date?-1:1);
  return`<div class="top"><h2>Dashboard</h2><div class="row"><button class="btn sec sm" data-a="d" data-n="-1">‹</button><input type="date" id="dt" value="${S.date}" style="width:auto"><button class="btn sec sm" data-a="d" data-n="1">›</button>${canOrder()?'<button class="btn" data-a="new">+ New order</button>':''}</div></div>
@@ -325,7 +345,7 @@ const A={
  async reset(){const m=$('#em').value.trim();if(!m)return toast('Enter your email first');await sendPasswordResetEmail(auth,m);toast('Reset link sent')},
  async first(){try{await createUserWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value)}catch(x){toast(x.code==='auth/email-already-in-use'?'Account exists. Use Sign in':'Use a valid email and 6+ character password')}},
  async mk(){const n=$('#sn').value.trim(),u=S.setupUser;if(!n)return toast('Enter your name');const b=writeBatch(db);b.set(doc(db,'users',u.uid),{name:n,email:u.email,role:'superadmin',active:true});b.set(doc(db,'settings','bootstrap'),{by:u.uid,at:Date.now()});b.set(doc(db,'settings','main'),S.cfg);try{await b.commit()}catch(x){toast('Setup was already completed by another user')}},
- out:()=>signOut(auth),nav(el){S.view=el.dataset.k;S.sd=0;render()},x(el,ev){if(ev.target===el)close()},x2:close,
+ out:()=>signOut(auth),nav(el){S.view=el.dataset.k;S.sd=0;S.mo=0;render()},menu(){S.mo=!S.mo;$('#shell')?.classList.toggle('mo',!!S.mo)},x(el,ev){if(ev.target===el)close()},x2:close,
  d(el){S.date=addD(S.date,+el.dataset.n);need(S.date);render()},open:el=>open(el.dataset.id),new:newOrder,cust:el=>custForm(el.dataset.id),
  async ack(el){await updateDoc(doc(db,'orders',el.dataset.id),{ack:true,...log('Alert acknowledged')})},
  async fs(el){const o=S.orders.find(x=>x.id===el.dataset.id),v=$('#sv').value.trim().toUpperCase(),q=+$('#sq').value;if(!v||!(q>0))return toast('Enter the flower and how many bunches are short');await updateDoc(oref(o),{shorts:arrayUnion({id:Date.now(),v,q,note:$('#sn').value.trim(),by:S.me.name,t:Date.now(),done:false}),...log('Shortage flagged: '+v+' short by '+q)});open(o.id)},
@@ -354,6 +374,7 @@ const A={
 document.addEventListener('input',ev=>{const t=ev.target;if(!t.closest||!t.closest('#it'))return;const r=t.closest('tr'),rs=rows_();if(r===rs[rs.length-1]&&r.querySelector('.iv')&&(r.querySelector('.iv').value||r.querySelector('.iq').value))A.ar()});
 document.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key!=='Enter'||!t.closest?.('#it'))return;ev.preventDefault();const r=t.closest('tr');if(t.classList.contains('iv')){fillRate(t);return r.querySelector('.iq').focus()}
  if(t.classList.contains('iq')&&!r.querySelector('.ir').value)return r.querySelector('.ir').focus();const i=rows_().indexOf(r);let n=rows_()[i+1];if(!n){A.ar();n=rows_()[i+1]}n.querySelector('.iv').focus()});
+let tx0=0,ty0=0;document.addEventListener('touchstart',ev=>{tx0=ev.touches[0].clientX;ty0=ev.touches[0].clientY},{passive:true});document.addEventListener('touchend',ev=>{const dx=ev.changedTouches[0].clientX-tx0,dy=Math.abs(ev.changedTouches[0].clientY-ty0);if(innerWidth>860||dy>60||$('#mx'))return;if(!S.mo&&tx0<24&&dx>70)A.menu();else if(S.mo&&dx<-70)A.menu()},{passive:true});
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d.dataset&&d.dataset.oid){S.po=S.po||{};S.po[d.dataset.oid]=d.open}},true);
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-a]');if(el&&A[el.dataset.a])A[el.dataset.a](el,ev)});
 document.addEventListener('change',async ev=>{const t=ev.target;if(t.id==='dt'){S.date=t.value;need(t.value);render()}else if(t.id==='st'){S.st=t.value;render()}else if(t.id==='so'){S.so=t.value;render()}else if(t.id==='od'){S.od=t.value;need(t.value);render()}else if(t.id==='rf'||t.id==='rt'||t.id==='rs'){S[t.id]=t.value;if(t.id==='rf')need(t.value);render()}else if(t.id==='hm'&&t.value){const[y,m]=t.value.split('-');S.rf=t.value+'-01';S.rt=ymd(new Date(+y,+m,0));need(S.rf);render()}else if(t.dataset.sel){S.rsel={...S.rsel,[t.dataset.sel]:t.checked};document.querySelectorAll('[data-cnt]').forEach(x=>x.textContent=pick().length)}else if(t.id==='selall'){S.rsel=Object.fromEntries(rl().map(o=>[o.id,t.checked]));render()}
